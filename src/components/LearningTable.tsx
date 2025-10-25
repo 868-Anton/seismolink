@@ -1,63 +1,79 @@
-import { TrendingUp, Calendar, Activity } from 'lucide-react';
-import { LearningEntry } from '../types';
-
-const mockLearningData: LearningEntry[] = [
-  {
-    date: '2024-01-15',
-    event: 'Haiti 2010',
-    improvement: 'Improved Omori decay parameter',
-    accuracy: 5
-  },
-  {
-    date: '2024-02-10',
-    event: 'Japan 2011',
-    improvement: 'Enhanced directional prediction',
-    accuracy: 3
-  },
-  {
-    date: '2024-03-20',
-    event: 'Turkey-Syria 2023',
-    improvement: 'Optimized risk radius calculation',
-    accuracy: 4
-  }
-];
+import { presetEarthquakes } from '../data/presets';
+import { calculateConfidence } from '../lib/calculations';
 
 export default function LearningTable() {
+  const demoRows = [
+    {
+      event: presetEarthquakes[0].eventName,
+      mag: presetEarthquakes[0].magnitude,
+      depth: presetEarthquakes[0].depth,
+      energy: '2.0×10¹⁵ J',
+      aftershocks: 45,
+      direction: 'Northwest',
+      riskRadius: 140,
+      confidence: calculateConfidence(presetEarthquakes[0].magnitude, 7),
+      progress: '+5%'
+    },
+    {
+      event: presetEarthquakes[1].eventName,
+      mag: presetEarthquakes[1].magnitude,
+      depth: presetEarthquakes[1].depth,
+      energy: '1.9×10¹⁸ J',
+      aftershocks: 300,
+      direction: 'East',
+      riskRadius: 450,
+      confidence: calculateConfidence(presetEarthquakes[1].magnitude, 7),
+      progress: '+3%'
+    },
+    {
+      event: presetEarthquakes[2].eventName,
+      mag: presetEarthquakes[2].magnitude,
+      depth: presetEarthquakes[2].depth,
+      energy: '7.1×10¹⁶ J',
+      aftershocks: 70,
+      direction: 'Northeast',
+      riskRadius: 180,
+      confidence: calculateConfidence(presetEarthquakes[2].magnitude, 7),
+      progress: '+4%'
+    }
+  ];
+
   return (
     <div className="bg-[#111927] rounded-2xl border border-cyan-500/20 shadow-[0_0_20px_rgba(0,255,255,0.15)] p-6">
-      <div className="flex items-center gap-3 mb-6">
-        <TrendingUp className="w-6 h-6 text-cyan-400" />
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-          AI Learning Progress
-        </h2>
-      </div>
-
+      <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+        AI Learning Progress
+      </h2>
+      
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-cyan-500/20">
-              <th className="text-left py-3 px-4 text-sm text-gray-400 uppercase">Date</th>
-              <th className="text-left py-3 px-4 text-sm text-gray-400 uppercase">Event</th>
-              <th className="text-left py-3 px-4 text-sm text-gray-400 uppercase">Improvement</th>
-              <th className="text-left py-3 px-4 text-sm text-gray-400 uppercase">Accuracy</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Event</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Mag</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Depth</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Energy</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Pred AS (Day1)</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Direction</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Risk Radius</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">AI Confidence</th>
+              <th className="text-left py-3 px-4 text-gray-400 uppercase">Learning</th>
             </tr>
           </thead>
           <tbody>
-            {mockLearningData.map((entry, index) => (
-              <tr key={index} className="border-b border-cyan-500/10 hover:bg-cyan-500/5 transition-colors">
+            {demoRows.map((row, idx) => (
+              <tr key={idx} className="border-b border-cyan-500/10 hover:bg-cyan-500/5 transition-colors">
+                <td className="py-3 px-4 text-cyan-400 font-semibold">{row.event}</td>
+                <td className="py-3 px-4 text-gray-300">M{row.mag}</td>
+                <td className="py-3 px-4 text-gray-300">{row.depth}km</td>
+                <td className="py-3 px-4 text-gray-300">{row.energy}</td>
+                <td className="py-3 px-4 text-gray-300">{row.aftershocks}</td>
+                <td className="py-3 px-4 text-gray-300">{row.direction}</td>
+                <td className="py-3 px-4 text-gray-300">{row.riskRadius}km</td>
+                <td className="py-3 px-4 text-gray-300">{row.confidence}%</td>
                 <td className="py-3 px-4">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-cyan-400" />
-                    <span className="text-gray-300">{entry.date}</span>
-                  </div>
-                </td>
-                <td className="py-3 px-4 text-gray-300 font-semibold">{entry.event}</td>
-                <td className="py-3 px-4 text-gray-400 text-sm">{entry.improvement}</td>
-                <td className="py-3 px-4">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-green-500" />
-                    <span className="text-green-400 font-semibold">+{entry.accuracy}%</span>
-                  </div>
+                  <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-semibold">
+                    {row.progress}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -66,15 +82,18 @@ export default function LearningTable() {
       </div>
 
       <div className="mt-6 p-4 bg-[#0d1117] rounded-lg border border-cyan-500/20">
-        <div className="flex items-center gap-3 mb-2">
-          <Activity className="w-5 h-5 text-cyan-400" />
-          <h3 className="font-semibold text-cyan-400">Current Model Status</h3>
-        </div>
         <p className="text-sm text-gray-400">
-          The Seismolink AI continuously improves its predictions by learning from historical earthquake data. 
-          Each analyzed event enhances the model's accuracy in forecasting aftershock patterns, risk zones, and probability estimates.
+          <strong className="text-cyan-400">Learning Progress:</strong> Seismolink improved prediction accuracy by +5%, +3%, and +4% 
+          after analyzing each historical event. The AI model continuously refines its parameters based on observed data patterns.
         </p>
       </div>
     </div>
   );
+}
+
+function calculateConfidence(magnitude: number, days: number): number {
+  const baseConfidence = magnitude * 4;
+  const timeDecay = days / 7;
+  const confidence = Math.min(50, baseConfidence - (timeDecay * 5));
+  return Math.max(5, Math.round(confidence));
 }

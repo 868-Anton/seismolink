@@ -1,19 +1,27 @@
-import { MapPin, Navigation } from 'lucide-react';
-import { EarthquakeData, PredictionResults } from '../types';
+import { MapPin, Navigation, AlertCircle } from 'lucide-react';
+import { AnalysisResult } from '../lib/types';
 
 interface RiskMapProps {
-  data: EarthquakeData;
-  results: PredictionResults;
+  result: AnalysisResult | null;
 }
 
-export default function RiskMap({ data, results }: RiskMapProps) {
+export default function RiskMap({ result }: RiskMapProps) {
+  if (!result) {
+    return (
+      <div className="bg-[#111927] rounded-2xl border border-cyan-500/20 shadow-[0_0_20px_rgba(0,255,255,0.15)] p-12 text-center">
+        <MapPin className="w-16 h-16 text-cyan-500/30 mx-auto mb-4" />
+        <p className="text-gray-400">Run an analysis to see risk zone map.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#111927] rounded-2xl border border-cyan-500/20 shadow-[0_0_20px_rgba(0,255,255,0.15)] p-6">
       <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
         Risk Zone Map
       </h2>
       
-      <div className="relative h-96 bg-[#0d1117] rounded-xl overflow-hidden border border-cyan-500/20">
+      <div className="relative h-96 bg-[#0d1117] rounded-xl overflow-hidden border border-cyan-500/20 mb-6">
         {/* Background Grid */}
         <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -26,60 +34,29 @@ export default function RiskMap({ data, results }: RiskMapProps) {
 
         {/* Risk Zones */}
         <svg className="absolute inset-0 w-full h-full">
-          {/* High Risk Zone */}
-          <circle
-            cx="50%"
-            cy="50%"
-            r="25%"
-            fill="rgba(239, 68, 68, 0.15)"
-            stroke="rgba(239, 68, 68, 0.5)"
-            strokeWidth="2"
-          />
-          <text x="50%" y="35%" fill="#ef4444" fontSize="12" textAnchor="middle" fontWeight="bold">
-            High Risk
-          </text>
+          {/* Low Risk Zone */}
+          <circle cx="50%" cy="50%" r="35%" fill="rgba(34, 197, 94, 0.1)" stroke="rgba(34, 197, 94, 0.4)" strokeWidth="2" />
+          <text x="50%" y="60%" fill="#22c55e" fontSize="14" textAnchor="middle" fontWeight="bold">Low Risk</text>
           
           {/* Moderate Risk Zone */}
-          <circle
-            cx="50%"
-            cy="50%"
-            r="40%"
-            fill="rgba(249, 115, 22, 0.15)"
-            stroke="rgba(249, 115, 22, 0.5)"
-            strokeWidth="2"
-          />
-          <text x="50%" y="55%" fill="#f97316" fontSize="12" textAnchor="middle" fontWeight="bold">
-            Moderate Risk
-          </text>
+          <circle cx="50%" cy="50%" r="25%" fill="rgba(249, 115, 22, 0.1)" stroke="rgba(249, 115, 22, 0.4)" strokeWidth="2" />
+          <text x="50%" y="45%" fill="#f97316" fontSize="14" textAnchor="middle" fontWeight="bold">Moderate Risk</text>
           
-          {/* Low Risk Zone */}
-          <circle
-            cx="50%"
-            cy="50%"
-            r="55%"
-            fill="rgba(34, 197, 94, 0.15)"
-            stroke="rgba(34, 197, 94, 0.5)"
-            strokeWidth="2"
-          />
-          <text x="50%" y="75%" fill="#22c55e" fontSize="12" textAnchor="middle" fontWeight="bold">
-            Low Risk
-          </text>
+          {/* High Risk Zone */}
+          <circle cx="50%" cy="50%" r="15%" fill="rgba(239, 68, 68, 0.1)" stroke="rgba(239, 68, 68, 0.5)" strokeWidth="2" />
+          <text x="50%" y="35%" fill="#ef4444" fontSize="14" textAnchor="middle" fontWeight="bold">High Risk</text>
 
-          {/* Directional Cone */}
+          {/* Directional Sector */}
           <g transform="translate(50%, 50%)">
             <path
-              d={`M 0 0 L ${-50} ${-100} A 200 200 0 0 1 ${50} ${-100} Z`}
-              fill="rgba(6, 182, 212, 0.2)"
-              stroke="rgba(6, 182, 212, 0.6)"
+              d={`M 0 0 L ${-35} ${-120} A 240 240 0 0 1 ${35} ${-120} Z`}
+              fill="rgba(6, 182, 212, 0.15)"
+              stroke="rgba(6, 182, 212, 0.5)"
               strokeWidth="2"
-              opacity="0.8"
             />
-            <line x1="0" y1="0" x2="0" y2="-100" stroke="#06b6d4" strokeWidth="3" strokeDasharray="5,5" />
-            <text x="0" y="-115" fill="#06b6d4" fontSize="14" textAnchor="middle" fontWeight="bold">
-              {results.directionalCone.direction}
-            </text>
-            <text x="0" y="-130" fill="#06b6d4" fontSize="10" textAnchor="middle">
-              ±{results.directionalCone.angle}°
+            <line x1="0" y1="0" x2="0" y2="-120" stroke="#06b6d4" strokeWidth="2" strokeDasharray="5,5" />
+            <text x="0" y="-140" fill="#06b6d4" fontSize="12" textAnchor="middle" fontWeight="bold">
+              Directional probability sector
             </text>
           </g>
 
@@ -103,23 +80,27 @@ export default function RiskMap({ data, results }: RiskMapProps) {
           </div>
           <div className="flex items-center gap-2">
             <Navigation className="w-4 h-4 text-cyan-500" />
-            <span className="text-sm text-gray-300">Directional Cone</span>
+            <span className="text-sm text-gray-300">Directional Sector</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-4">
+      {/* Legend */}
+      <div className="grid grid-cols-3 gap-4">
         <div className="text-center p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-          <div className="text-2xl font-bold text-red-500">{results.riskRadius}km</div>
-          <div className="text-sm text-gray-400">High Risk</div>
+          <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
+          <div className="text-lg font-bold text-red-500">High Risk</div>
+          <div className="text-xs text-gray-400">0-50 km</div>
         </div>
         <div className="text-center p-3 bg-orange-500/10 border border-orange-500/20 rounded-lg">
-          <div className="text-2xl font-bold text-orange-500">{(results.riskRadius * 1.5).toFixed(0)}km</div>
-          <div className="text-sm text-gray-400">Moderate Risk</div>
+          <AlertCircle className="w-6 h-6 text-orange-500 mx-auto mb-2" />
+          <div className="text-lg font-bold text-orange-500">Moderate</div>
+          <div className="text-xs text-gray-400">50-150 km</div>
         </div>
         <div className="text-center p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-          <div className="text-2xl font-bold text-green-500">{(results.riskRadius * 2).toFixed(0)}km</div>
-          <div className="text-sm text-gray-400">Low Risk</div>
+          <AlertCircle className="w-6 h-6 text-green-500 mx-auto mb-2" />
+          <div className="text-lg font-bold text-green-500">Low Risk</div>
+          <div className="text-xs text-gray-400">150+ km</div>
         </div>
       </div>
     </div>

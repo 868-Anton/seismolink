@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Zap, MapPin, Calendar, Gauge, Loader } from 'lucide-react';
-import { EarthquakeData } from '../types';
-import { presetEarthquakes, presetResults } from '../data/presets';
+import { Zap, MapPin, Calendar, Gauge } from 'lucide-react';
+import { EarthquakeInput } from '../lib/types';
+import { presetEarthquakes } from '../data/presets';
 
 interface InputFormProps {
-  onAnalyze: (data: EarthquakeData, results: any) => void;
+  onAnalyze: (input: EarthquakeInput) => void;
 }
 
 export default function InputForm({ onAnalyze }: InputFormProps) {
@@ -16,81 +16,53 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
     dateTime: new Date().toISOString().slice(0, 16),
     eventName: ''
   });
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.magnitude || !formData.depth) return;
 
-    setLoading(true);
-
-    const data: EarthquakeData = {
-      id: Date.now().toString(),
-      name: formData.eventName || `Custom Event ${new Date().toLocaleDateString()}`,
+    const input: EarthquakeInput = {
       magnitude: parseFloat(formData.magnitude),
       depth: parseFloat(formData.depth),
-      latitude: parseFloat(formData.latitude) || 0,
-      longitude: parseFloat(formData.longitude) || 0,
+      latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
+      longitude: formData.longitude ? parseFloat(formData.longitude) : undefined,
       dateTime: formData.dateTime,
-      energy: 0
+      eventName: formData.eventName || undefined
     };
 
-    // Simulate API delay
-    setTimeout(() => {
-      const results = {
-        energy: Math.pow(10, 1.5 * data.magnitude + 4.8),
-        riskRadius: Math.round(Math.pow(10, 0.5 * data.magnitude) * (data.depth < 20 ? 1.2 : 1.0)),
-        probability7Days: Math.min(50, 10 + data.magnitude * 4),
-        probability14Days: Math.min(40, 8 + data.magnitude * 3),
-        probability30Days: Math.min(25, 5 + data.magnitude * 2),
-        directionalCone: { angle: 30, direction: 'Northwest' },
-        aftershockForecasts: [
-          { day: 1, count: Math.floor(100 * Math.pow(data.magnitude, 1.5)), avgMagnitude: 5.1, intensityLevel: 'High' },
-          { day: 3, count: Math.floor(50 * Math.pow(data.magnitude, 1.3)), avgMagnitude: 4.8, intensityLevel: 'Declining' },
-          { day: 5, count: Math.floor(25 * Math.pow(data.magnitude, 1.2)), avgMagnitude: 4.3, intensityLevel: 'Moderate' },
-          { day: 7, count: Math.floor(12 * Math.pow(data.magnitude, 1.1)), avgMagnitude: 3.9, intensityLevel: 'Low' },
-          { day: 10, count: Math.floor(6 * Math.pow(data.magnitude, 1.0)), avgMagnitude: 3.5, intensityLevel: 'Minimal' }
-        ],
-        aiSummary: `Analyzing ${data.name} Earthquake (M${data.magnitude}, Depth ${data.depth} km). Estimated energy: ${Math.pow(10, 1.5 * data.magnitude + 4.8).toExponential(2)} J.`
-      };
-      
-      onAnalyze(data, results);
-      setLoading(false);
-    }, 1500);
+    onAnalyze(input);
   };
 
-  const loadPreset = (presetId: string) => {
-    const preset = presetEarthquakes.find(p => p.id === presetId);
-    if (!preset) return;
-    
+  const loadPreset = (preset: typeof presetEarthquakes[0]) => {
     setFormData({
       magnitude: preset.magnitude.toString(),
       depth: preset.depth.toString(),
-      latitude: preset.latitude.toString(),
-      longitude: preset.longitude.toString(),
-      dateTime: preset.dateTime,
-      eventName: preset.name
+      latitude: preset.latitude?.toString() || '',
+      longitude: preset.longitude?.toString() || '',
+      dateTime: preset.dateTime || new Date().toISOString().slice(0, 16),
+      eventName: preset.eventName || ''
     });
     
-    onAnalyze(preset, presetResults[presetId]);
+    onAnalyze(preset);
   };
 
   return (
     <div className="bg-[#111927] rounded-2xl border border-cyan-500/20 shadow-[0_0_20px_rgba(0,255,255,0.15)] p-6">
       <h2 className="text-2xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-        Earthquake Input
+        Earthquake Analysis
       </h2>
 
+      {/* Preset Selector */}
       <div className="mb-6">
-        <h3 className="text-sm text-gray-400 mb-3 uppercase">Preset Earthquakes</h3>
+        <h3 className="text-sm text-gray-400 mb-3 uppercase">Quick Select Preset Event</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {presetEarthquakes.map((preset) => (
+          {presetEarthquakes.map((preset, idx) => (
             <button
-              key={preset.id}
-              onClick={() => loadPreset(preset.id)}
-              className="p-3 bg-[#0d1117] border border-cyan-500/20 rounded-lg hover:border-cyan-500/50 transition-all text-left"
+              key={idx}
+              onClick={() => loadPreset(preset)}
+              className="p-3 bg-[#0d1117] border border-cyan-500/20 rounded-lg hover:border-cyan-500/50 hover:shadow-[0_0_15px_rgba(0,255,255,0.2)] transition-all text-left"
             >
-              <div className="font-semibold text-cyan-400">{preset.name}</div>
+              <div className="font-semibold text-cyan-400">{preset.eventName}</div>
               <div className="text-sm text-gray-400">M{preset.magnitude} • {preset.depth}km</div>
             </button>
           ))}
@@ -111,7 +83,7 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               max="10"
               value={formData.magnitude}
               onChange={(e) => setFormData({ ...formData, magnitude: e.target.value })}
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
               required
             />
           </div>
@@ -127,7 +99,7 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               min="0"
               value={formData.depth}
               onChange={(e) => setFormData({ ...formData, depth: e.target.value })}
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
               required
             />
           </div>
@@ -142,7 +114,8 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               step="0.001"
               value={formData.latitude}
               onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
+              placeholder="Optional"
             />
           </div>
 
@@ -156,7 +129,8 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               step="0.001"
               value={formData.longitude}
               onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
+              placeholder="Optional"
             />
           </div>
 
@@ -169,7 +143,7 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               type="datetime-local"
               value={formData.dateTime}
               onChange={(e) => setFormData({ ...formData, dateTime: e.target.value })}
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
             />
           </div>
 
@@ -182,27 +156,17 @@ export default function InputForm({ onAnalyze }: InputFormProps) {
               value={formData.eventName}
               onChange={(e) => setFormData({ ...formData, eventName: e.target.value })}
               placeholder="Optional"
-              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+              className="w-full px-4 py-2 bg-[#0d1117] border border-cyan-500/20 rounded-lg focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 text-gray-100"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          disabled={loading}
-          className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,255,255,0.3)]"
         >
-          {loading ? (
-            <>
-              <Loader className="w-5 h-5 animate-spin" />
-              Analyzing...
-            </>
-          ) : (
-            <>
-              <Zap className="w-5 h-5" />
-              Analyze Earthquake
-            </>
-          )}
+          <Zap className="w-5 h-5" />
+          Run Analysis
         </button>
       </form>
     </div>

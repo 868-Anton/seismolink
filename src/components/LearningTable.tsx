@@ -1,5 +1,12 @@
 import { presetEarthquakes } from '../data/presets';
-import { calculateConfidence } from '../lib/calculations';
+
+// Helper function to calculate confidence
+function calculateConfidence(magnitude: number, days: number): number {
+  const baseConfidence = magnitude * 4;
+  const timeDecay = days / 7;
+  const confidence = Math.min(50, baseConfidence - (timeDecay * 5));
+  return Math.max(5, Math.round(confidence));
+}
 
 export default function LearningTable() {
   const demoRows = [
@@ -89,11 +96,4 @@ export default function LearningTable() {
       </div>
     </div>
   );
-}
-
-function calculateConfidence(magnitude: number, days: number): number {
-  const baseConfidence = magnitude * 4;
-  const timeDecay = days / 7;
-  const confidence = Math.min(50, baseConfidence - (timeDecay * 5));
-  return Math.max(5, Math.round(confidence));
 }

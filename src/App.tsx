@@ -1,16 +1,25 @@
+import { useState } from 'react';
+import AnalyzePage from './pages/Analyze';
+import LearningPage from './pages/Learning';
+import InfoPage from './pages/Info';
+
 function App() {
-  return (
-    <div className="min-h-screen bg-[#0a0f1a] text-gray-100">
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-          Seismolink
-        </h1>
-        <p className="text-center text-gray-400 mt-4">
-          Educational Earthquake Simulation Tool
-        </p>
-      </div>
-    </div>
-  )
+  const [currentPage, setCurrentPage] = useState('analyze');
+
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'analyze':
+        return <AnalyzePage />;
+      case 'learning':
+        return <LearningPage />;
+      case 'info':
+        return <InfoPage />;
+      default:
+        return <AnalyzePage />;
+    }
+  };
+
+  return renderPage();
 }
 
-export default App
+export default App;

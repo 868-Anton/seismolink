@@ -1,6 +1,6 @@
 import Header from '../components/Header';
 import InfoSection from '../components/InfoSection';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Shield } from 'lucide-react';
 
 export default function InfoPage() {
   return (
@@ -16,6 +16,16 @@ export default function InfoPage() {
         </div>
 
         <InfoSection />
+
+        {/* Footer Disclaimer */}
+        <div className="bg-[#111927] rounded-2xl border border-orange-500/20 shadow-[0_0_20px_rgba(255,152,0,0.15)] p-6">
+          <div className="flex items-center gap-3">
+            <Shield className="w-6 h-6 text-orange-400" />
+            <p className="text-gray-300">
+              <strong className="text-orange-400">Seismolink is an educational simulator.</strong> Not for real emergency response.
+            </p>
+          </div>
+        </div>
       </main>
     </div>
   );
